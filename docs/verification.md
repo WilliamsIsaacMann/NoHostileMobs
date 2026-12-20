@@ -45,8 +45,10 @@ One copy per API family (Java sources are duplicated per variant, like the share
 
 1. **Wait.** On the server tick it waits for a `ServerPlayer` and 40 ticks of world time.
 2. **Prepare.** It sets the difficulty to `NORMAL` (26.x has an explicit `PEACEFUL` early return in
-   `SpawnPlacements.checkSpawnRules`) and picks `player.blockPosition()` offsets `-1..-4` - inside
-   the ground, where sky and block light are 0, so the zombie's light predicate is deterministic.
+   `SpawnPlacements.checkSpawnRules`) and fills `player.blockPosition()` offsets `-1..-5` with
+   stone, then waits 10 ticks for the light engine. The four checked positions (`-1..-4`) are
+   therefore opaque and dark (sky and block light 0) with a solid floor below, so the zombie's
+   light and ground predicates are deterministic no matter where the player spawned.
 3. **Evaluate.** Five times per position (20 attempts total) it calls the vanilla gate:
    - 1.20.1 / 1.21.1: `SpawnPlacements.checkSpawnRules(type, level, MobSpawnType.NATURAL, pos, random)`
    - 1.21.4+: the same with `EntitySpawnReason.NATURAL`

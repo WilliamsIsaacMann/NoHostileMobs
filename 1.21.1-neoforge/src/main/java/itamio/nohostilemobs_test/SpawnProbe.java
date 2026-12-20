@@ -8,6 +8,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.level.block.Blocks;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -29,6 +30,8 @@ public final class SpawnProbe {
 
     private static ServerPlayer player;
     private static int startTick = -1;
+    private static int phase;
+    private static int phaseTick;
     private static boolean finished;
 
     public static void onTick(MinecraftServer server, int tick) {
@@ -47,10 +50,17 @@ public final class SpawnProbe {
         if (tick - startTick < 40) {
             return;
         }
-        run(server);
+        if (phase == 0) {
+            prepare(server);
+            phase = 1;
+            phaseTick = tick;
+        } else if (tick - phaseTick >= 10) {
+            check(server);
+        }
     }
 
-    private static void run(MinecraftServer server) {
+    /** Builds a guaranteed dark, valid spawn spot in the player's column. */
+    private static void prepare(MinecraftServer server) {
         List<ServerPlayer> players = server.getPlayerList().getPlayers();
         if (players.isEmpty()) {
             return;
@@ -58,6 +68,20 @@ public final class SpawnProbe {
         ServerPlayer current = players.get(0);
         ServerLevel level = (ServerLevel) current.level();
         server.setDifficulty(Difficulty.NORMAL, true);
+        BlockPos origin = current.blockPosition();
+        for (int dy = -1; dy >= -5; dy--) {
+            level.setBlockAndUpdate(new BlockPos(origin.getX(), origin.getY() + dy, origin.getZ()),
+                    Blocks.STONE.defaultBlockState());
+        }
+    }
+
+    private static void check(MinecraftServer server) {
+        List<ServerPlayer> players = server.getPlayerList().getPlayers();
+        if (players.isEmpty()) {
+            return;
+        }
+        ServerPlayer current = players.get(0);
+        ServerLevel level = (ServerLevel) current.level();
         BlockPos origin = current.blockPosition();
         int attempts = 0;
         int allowed = 0;
