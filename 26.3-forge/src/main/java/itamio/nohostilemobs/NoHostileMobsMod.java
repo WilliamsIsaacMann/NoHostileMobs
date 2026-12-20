@@ -1,6 +1,6 @@
 package itamio.nohostilemobs;
 
-import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLPaths;
 
@@ -10,6 +10,8 @@ public final class NoHostileMobsMod {
 
     public NoHostileMobsMod() {
         NoHostileMobsRules.init(FMLPaths.CONFIGDIR.get());
-        MinecraftForge.EVENT_BUS.register(new SpawnPlacementHandler());
+        // Forge 7's event bus rejects register() for a class with a single listener;
+        // subscribe to the specific event bus directly.
+        MobSpawnEvent.SpawnPlacementCheck.BUS.addListener(new SpawnPlacementHandler()::onSpawnPlacementCheck);
     }
 }
