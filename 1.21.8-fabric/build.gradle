@@ -10,6 +10,7 @@ dependencies {
  modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
  modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
  testImplementation "org.junit.jupiter:junit-jupiter:5.10.3"
+ testImplementation "com.google.code.gson:gson:2.10.1"
  testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.10.3"
 }
 processResources { inputs.property "version", version; filesMatching("fabric.mod.json") { expand "version": version } }
