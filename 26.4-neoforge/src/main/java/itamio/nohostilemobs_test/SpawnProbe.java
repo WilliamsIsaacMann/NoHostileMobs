@@ -5,7 +5,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnPlacements;
 
@@ -88,7 +88,7 @@ public final class SpawnProbe {
 
     /** The vanilla gate the product hooks (spawn placement mixin / spawn placement event). */
     private static boolean mobAllowed(ServerLevel level, BlockPos pos) {
-        return SpawnPlacements.checkSpawnRules(EntityType.ZOMBIE, level, EntitySpawnReason.NATURAL, pos, level.getRandom());
+        return SpawnPlacements.checkSpawnRules(EntityTypes.ZOMBIE, level, EntitySpawnReason.NATURAL, pos, level.getRandom());
     }
 
     private static void write(String line) {
