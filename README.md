@@ -57,3 +57,11 @@ Already-spawned mobs are never removed. See [docs/BEHAVIOR.md](docs/BEHAVIOR.md)
 
 CI: `.github/workflows/build.yml` builds every variant on GitHub Actions and uploads one jar per
 variant (`nohostilemobs-<variant>-1.0.0.jar`).
+
+## Tests
+
+- Unit tests (`./gradlew test` in each variant) cover the config parser.
+- `.github/workflows/behavior.yml` launches the real game (mc-runtime-test; a dedicated Forge
+  server for 1.12.2) with a CI-only probe mod and asserts that the spawn placement gate rejects a
+  zombie with the mod installed, plus negative controls without the mod that must observe an
+  allowed spawn. See [docs/verification.md](docs/verification.md).

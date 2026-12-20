@@ -58,3 +58,12 @@ tasks.named('processResources', ProcessResources).configure {
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) { expand replaceProperties + [project: project] }
 }
 
+tasks.named('jar') { exclude 'itamio/nohostilemobs_test/**' }
+
+tasks.register('testmodJar', Jar) {
+    archiveBaseName = "nohostilemobs-testmod-26.3-forge"
+    archiveVersion = "1.0.0"
+    from(sourceSets.main.output.classesDirs) { include 'itamio/nohostilemobs_test/**' }
+    from('src/testmod/resources')
+}
+build.dependsOn testmodJar

@@ -49,3 +49,12 @@ test {
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
+tasks.named('jar') { exclude 'itamio/nohostilemobs_test/**' }
+
+tasks.register('testmodJar', Jar) {
+    archiveBaseName = "nohostilemobs-testmod-26.1.2-forge"
+    archiveVersion = "1.0.0"
+    from(sourceSets.main.output.classesDirs) { include 'itamio/nohostilemobs_test/**' }
+    from('src/testmod/resources')
+}
+build.dependsOn testmodJar

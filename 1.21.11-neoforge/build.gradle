@@ -43,3 +43,12 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 21
 }
 
+tasks.named('jar') { exclude 'itamio/nohostilemobs_test/**' }
+
+tasks.register('testmodJar', Jar) {
+    archiveBaseName = "nohostilemobs-testmod-1.21.11-neoforge"
+    archiveVersion = "1.0.0"
+    from(sourceSets.main.output.classesDirs) { include 'itamio/nohostilemobs_test/**' }
+    from('src/testmod/resources')
+}
+build.dependsOn testmodJar

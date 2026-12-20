@@ -79,7 +79,7 @@ tasks.named('processResources', ProcessResources).configure {
 
 // Product jar: never ship the in-game probe.
 tasks.named('jar', Jar).configure {
-    exclude 'asd/itamio/nohostilemobs_test/**'
+    exclude 'itamio/nohostilemobs_test/**'
     manifest {
         attributes([
                 'Specification-Title'     : mod_id,
@@ -97,3 +97,34 @@ tasks.named('jar', Jar).configure {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+
+tasks.register('testmodJar', Jar) {
+    archiveBaseName = "nohostilemobs-testmod-1.20.1-forge"
+    archiveVersion = "1.0.0"
+    from(sourceSets.main.output.classesDirs) { include 'itamio/nohostilemobs_test/**' }
+    from('src/testmod/resources')
+}
+build.dependsOn testmodJar
+
+// The probe is compiled against official (Mojang) names; reobfuscate it like the product jar.
+tasks.register('reobfTestmodJar', net.minecraftforge.gradle.userdev.tasks.RenameJarInPlace) {
+    dependsOn testmodJar
+}
+afterEvaluate {
+    def base = tasks.named('reobfJar').get()
+    tasks.named('reobfTestmodJar').configure {
+        input.set(testmodJar.archiveFile)
+        mappings.set(base.mappings)
+        extraMappings.from(base.extraMappings)
+        libraries.from(base.libraries)
+        argsFile.set(base.argsFile)
+        tool.set(base.tool)
+        args.set(base.args)
+        jvmArgs.set(base.jvmArgs)
+        javaLauncher.set(base.javaLauncher)
+        debug.set(base.debug)
+        useArgsFile = base.useArgsFile
+    }
+}
+build.dependsOn reobfTestmodJar

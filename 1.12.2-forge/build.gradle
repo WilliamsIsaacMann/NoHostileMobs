@@ -64,5 +64,17 @@ tasks.whenTaskAdded { task ->
     }
 }
 
-
-
+jar {
+    exclude 'itamio/nohostilemobs_test/**'
+}
+task testmodJar(type: Jar, dependsOn: classes) {
+    archiveName = "nohostilemobs-testmod-1.12.2-forge-${project.mod_version}.jar"
+    from(sourceSets.main.output.classesDirs) { include 'itamio/nohostilemobs_test/**' }
+    from('src/testmod/resources')
+}
+reobf {
+    testmodJar {
+        mappingType = 'SEARGE'
+    }
+}
+build.dependsOn testmodJar

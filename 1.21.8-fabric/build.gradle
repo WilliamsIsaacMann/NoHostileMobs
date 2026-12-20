@@ -18,3 +18,17 @@ tasks.withType(JavaCompile).configureEach { options.release = 21 }
 java { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
 test { useJUnitPlatform(); testLogging { events "passed", "failed", "skipped" } }
 
+tasks.named('jar') { exclude 'itamio/nohostilemobs_test/**' }
+
+tasks.register('testmodJar', Jar) {
+    archiveBaseName = "nohostilemobs-testmod-1.21.8-fabric-unremapped"
+    from(sourceSets.main.output.classesDirs) { include 'itamio/nohostilemobs_test/**' }
+    from('src/testmod/resources')
+}
+tasks.register('remapTestmodJar', net.fabricmc.loom.task.RemapJarTask) {
+    dependsOn testmodJar
+    inputFile = testmodJar.archiveFile
+    archiveFileName = "nohostilemobs-testmod-1.21.8-fabric-1.0.0.jar"
+    destinationDirectory = layout.buildDirectory.dir("libs")
+}
+build.dependsOn remapTestmodJar
