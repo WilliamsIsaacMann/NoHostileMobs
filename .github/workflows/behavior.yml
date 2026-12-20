@@ -145,6 +145,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Forge/NeoForge do not copy stdout into latest.log, so the result file is the
+          # canonical marker source; the log is checked when it does contain the marker.
           LOG=$(find . -name latest.log -not -path './server/*' 2>/dev/null | head -1 || true)
           if [ "${{ matrix.variant }}" = "1.12.2-forge" ]; then
             LOG=server/server.log
@@ -153,6 +155,10 @@ jobs:
           LOG_COUNT=0
           if [ -n "$LOG" ] && [ -f "$LOG" ]; then
             LOG_COUNT=$(grep -c 'NOHOSTILEMOBS_TEST_RESULT:' "$LOG" || true)
+          fi
+          if [ "$LOG_COUNT" -gt 1 ]; then
+            echo "FAIL: expected at most one marker in the log, got $LOG_COUNT"
+            exit 1
           fi
           FILES=""
           for f in nhm-result.txt run/nhm-result.txt server/nhm-result.txt server/run/nhm-result.txt; do
@@ -166,32 +172,32 @@ jobs:
               exit 1
             fi
           done
-          if [ "$LOG_COUNT" -eq 0 ]; then
+          if [ -z "$FILES" ] && [ "$LOG_COUNT" -eq 0 ]; then
             if [ "${{ matrix.mc }}" = "26.4" ]; then
               echo "NOTE: mc-runtime-test has no 26.4 assets yet; this cell is SKIPPED (provisional, not verified)."
               exit 0
             fi
-            echo "FAIL: no behavior marker in $LOG"
+            echo "FAIL: no behavior marker in $LOG and no result file"
             exit 1
           fi
-          if [ "$LOG_COUNT" -ne 1 ]; then
-            echo "FAIL: expected exactly one marker in the log, got $LOG_COUNT"
-            exit 1
-          fi
-          LINE=$(grep -o 'NOHOSTILEMOBS_TEST_RESULT:.*' "$LOG" | head -1)
+          LINE=""
           if [ -n "$FILES" ]; then
             AGREED=$(cat $FILES | grep -o 'NOHOSTILEMOBS_TEST_RESULT:.*' | sort -u | wc -l | tr -d ' ')
             if [ "$AGREED" -ne 1 ]; then
               echo "FAIL: result files disagree with each other"
               exit 1
             fi
-            FILE_LINE=$(cat $FILES | grep -o 'NOHOSTILEMOBS_TEST_RESULT:.*' | head -1)
-            if [ "$FILE_LINE" != "$LINE" ]; then
+            LINE=$(cat $FILES | grep -o 'NOHOSTILEMOBS_TEST_RESULT:.*' | sed -n 1p)
+          fi
+          if [ "$LOG_COUNT" -eq 1 ]; then
+            LOG_LINE=$(grep -o 'NOHOSTILEMOBS_TEST_RESULT:.*' "$LOG" | sed -n 1p)
+            if [ -n "$LINE" ] && [ "$LOG_LINE" != "$LINE" ]; then
               echo "FAIL: log marker and result file marker differ"
-              echo "log : $LINE"
-              echo "file: $FILE_LINE"
+              echo "log : $LOG_LINE"
+              echo "file: $LINE"
               exit 1
             fi
+            LINE="$LOG_LINE"
           fi
           echo "marker: $LINE"
           if [ "${{ matrix.product }}" = "true" ]; then
