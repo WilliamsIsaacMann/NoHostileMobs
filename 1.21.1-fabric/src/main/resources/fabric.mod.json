@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "nohostilemobs",
+  "version": "${version}",
+  "name": "No Hostile Mobs",
+  "description": "Stops configured hostile mobs from spawning. Server-side; JSON config in config/nohostilemobs.json with live reload.",
+  "authors": ["Itamio"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": { "main": ["itamio.nohostilemobs.NoHostileMobsMod"] },
+  "mixins": ["nohostilemobs.mixins.json"],
+  "depends": { "fabricloader": ">=0.15.0", "minecraft": "~1.21.1", "java": ">=21" }
+}

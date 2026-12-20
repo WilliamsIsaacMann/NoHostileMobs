@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "itamio.nohostilemobs.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["SpawnPlacementsMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

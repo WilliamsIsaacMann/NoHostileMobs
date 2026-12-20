@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[66,)"
+license="MIT"
+displayTest="IGNORE_SERVER_VERSION"
+
+[[mods]]
+modId="nohostilemobs"
+version="1.0.0"
+displayName="No Hostile Mobs"
+authors="Itamio"
+description='''Stops configured hostile mobs from spawning. Server-side; JSON config in config/nohostilemobs.json with live reload.'''
+
+[[dependencies.nohostilemobs]]
+modId="forge"
+mandatory=true
+versionRange="[66,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.nohostilemobs]]
+modId="minecraft"
+mandatory=true
+versionRange="[26.4,26.5)"
+ordering="NONE"
+side="BOTH"
